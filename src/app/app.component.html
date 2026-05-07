@@ -1,0 +1,101 @@
+<div class="page-shell">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Angular + TypeScript</p>
+      <h1>Turing-Machine Emulator</h1>
+      <p class="subtitle">Team 51: Fabienne Ruggli und Shachar Alon</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card input-card">
+      <div class="card-header">
+        <div>
+          <h2>Machine Code</h2>
+          <p>Gib die Übergänge und das Eingabewort separat ein, sie werden automatisch mit <code>111</code> verbunden.</p>
+        </div>
+      </div>
+
+      <div class="presets">
+        <button class="preset" (click)="applyPreset('t1')">T1</button>
+        <button class="preset" (click)="applyPreset('t2')">T2</button>
+        <button class="preset" (click)="applyPreset('n2')">n²</button>
+      </div>
+
+      <label class="textarea-label">Maschine (Übergänge)</label>
+      <textarea
+        [(ngModel)]="machineCode"
+        placeholder="010010001..."
+        spellcheck="false"
+      ></textarea>
+
+      <label class="textarea-label">Eingabewort</label>
+      <input
+        type="text"
+        class="word-input"
+        [(ngModel)]="wordInput"
+        placeholder="10101..."
+        spellcheck="false"
+      />
+
+      <div class="controls">
+        <button class="primary" (click)="load()">Laden</button>
+        <button (click)="step()" [disabled]="running">Step</button>
+        <button (click)="run()" [disabled]="running">Run</button>
+        <button class="danger" (click)="stopRun()" [disabled]="!running">Stop</button>
+        <button (click)="reset()" [disabled]="!loaded || running">Reset</button>
+        <button class="ghost" (click)="clear()" [disabled]="running">Clear</button>
+      </div>
+
+      <label class="max-steps">
+        Max Steps
+        <input type="number" [(ngModel)]="maxSteps" min="1" />
+      </label>
+
+      <p class="status" *ngIf="!errorMessage">{{ statusMessage }}</p>
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    </section>
+
+    <section class="card monitor-card">
+      <div class="stats">
+        <div>
+          <span>Zustand</span>
+          <strong>{{ getCurrentStateLabel() }}</strong>
+        </div>
+        <div>
+          <span>Head</span>
+          <strong>{{ snapshot?.headPosition ?? '-' }}</strong>
+        </div>
+        <div>
+          <span>Operationen</span>
+          <strong>{{ snapshot?.operationCount ?? 0 }}</strong>
+        </div>
+        <div>
+          <span>Status</span>
+          <strong>{{ snapshot?.halted ? 'Halt' : loaded ? 'Running' : '-' }}</strong>
+        </div>
+      </div>
+
+      <div class="tape-window" *ngIf="snapshot; else emptyState">
+        <div
+          class="tape-cell"
+          *ngFor="let cell of getVisibleTape()"
+          [class.head]="cell.isHead"
+        >
+          <span class="index">{{ cell.index }}</span>
+          <span class="value">{{ cell.value }}</span>
+          <span class="marker" *ngIf="cell.isHead">▲</span>
+        </div>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="empty-state">Noch keine Maschine geladen.</div>
+      </ng-template>
+
+      <div class="result" *ngIf="snapshot">
+        <h3>Endergebnis / aktuelles Band</h3>
+        <pre>{{ getResultTape() }}</pre>
+      </div>
+    </section>
+  </main>
+</div>

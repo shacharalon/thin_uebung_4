@@ -1,0 +1,14 @@
+html, body {
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #0f172a;
+  color: #e5e7eb;
+
+}
